@@ -1,0 +1,7 @@
+PyQt5>=5.15
+sounddevice>=0.4.6
+numpy>=1.21
+funasr>=1.0.0
+websockets>=12.0
+websocket-client>=1.6
+keyboard>=0.13.5
