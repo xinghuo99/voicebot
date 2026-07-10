@@ -1,0 +1,18 @@
+PyQt5>=5.15
+sounddevice>=0.4.6
+soundfile>=0.12
+numpy>=2.0.0,<2.5
+funasr>=1.0.0
+websockets>=12.0
+websocket-client>=1.6
+keyboard>=0.13.5
+# TTS 依赖
+torch>=2.0
+transformers>=4.30
+jieba>=0.42
+pypinyin>=0.49
+cn2an>=0.5
+g2p_en>=2.1
+anyascii>=0.3
+librosa>=0.10
+torchaudio>=2.0
