@@ -1,0 +1,92 @@
+1、日志等优化后，语音识别变差了，之前可以识别完整句子，现在只能识别一两次词，请分析根本原因，并彻底修复掉。
+2、每次点击绿色或者紫色按钮总是打印下面的日志，重新下载模型等文件，这一步是否可以优化，只在第一步使用时优化。
+[2026-07-07 09:08:17] [INFO] FunASR 流式开始识别
+Notice: ffmpeg is not installed. torchaudio is used to load audio
+If you want to use ffmpeg backend to load audio, please install it by:
+        sudo apt install ffmpeg # ubuntu
+        # brew install ffmpeg # mac
+funasr version: 1.3.14.
+2026-07-07 09:08:28,663 | INFO    | modelscope_hub.download | Downloading 11 files from iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-online@master
+Downloading: 100%|█| 11/11 [00:02<00:00,  4.82file/ 
+WARNING:root:trust_remote_code: False
+
+3、按照实现模型文件应该存放在 xiaohua/voicebot/model/ 路径下面，但是实际没有看到这个路径和模型文件，模型文件存放在哪里了呢？请真正将模型文件下载存放在  xiaohua/voicebot/model/ 路径下面。
+
+4、再增加一个按钮，用于表示正式语音识别，使用项目下的voice.png中图片加载到按钮上，将该图片中的话筒变成动态的，表示正在语音识别。
+
+5、增加全局快捷键：按下 ALT+X组合快捷键，启动funasr流式语音识别，再次按下ALT+X组合快捷键 后，停止语音识别。
+
+6、增加语音唤醒功能：呼叫 “小華小華”，可以唤醒程序，自动启动funasr流式语音识别，当采集不到语音长达60秒后，自动停止语音识别。
+
+
+请修复以下bug：
+1、所有的按钮高度不够，无法完全显示按钮上的文字，请增加下所有按钮的高度，将按钮上的文字全部显示出来。
+2、点击绿色按钮后，4个按钮全部变成闪烁的了，这个不是想要的效果，期望只有话筒的那个按钮变成动画的。
+3、点击紫色按钮后，紫色按钮无法再次点击停止语音识别。这个应该是修改引入的问题，之前不存在这个问题。请修复。
+4、vosk模型存放路径修改成  xiaohua/voicebot/model/vosk/ ，funasr 模型的存放路径修改成 xiaohua/voicebot/model/funasr/ ，这两个路径 使用时也要适配修改。
+5、呼叫 “小華小華” 没有唤醒程序，没有自动启动funasr流式语音识别。使用vosk监听唤醒词效果不好，是否可以使用funasr来监听唤醒词。
+6、点击绿色按钮或者按下快捷键启动funasr流式语音识别，第一次识别效果还可以，但是停止语音识别后，再次启动funasr流式语音识别效果就不好了，请分析根本原因并修复。
+
+
+
+在当前的三个按钮下方增加个语音合成系统：
+1、语音合成技术采用melotts + pyaudio的技术进行合成，合成后的语音文件存放在 xiaohua/voicebot/audio 文件夹下，文件的名称为时间戳，格式是wav文件。
+合成的要求是边生成语音边播放，实时自动播放：可以逐句合成，逐句播放，实现“边说边播”的流式效果。
+2、增加个textedit，可以输入或者粘贴一段文字。
+3、增加一个按钮：点击按钮后，可以将textedit中的文字合成成语音，自动播放，默认合成和播放温柔女声。
+4、增加一个按钮：表示播放状态，使用项目下的laba1.png中图片加载到按钮上，将该图片中的扬声器变成动态的，表示正在播放合成的语音。
+5、增加下拉框：里面是温柔女声和阳光男声两个选项，默认是温柔女声，根据该选项决定合成语音的语音风格。
+6、增加全局快捷键：按下 Windows+ALT组合快捷键，启动语音合成。
+
+语音唤醒功能不能共享模型监听，太耗资源，需要重新实现：
+1、采用funasr的kws模型重新实现，模型名称：speech_charctc_kws_phone-xiaoyun 。
+2、模型存放到 xiaohua/voicebot/model/kws/ 下面。
+3、功能是呼叫 “小華小華”，可以唤醒程序，自动启动funasr流式语音识别，当采集不到语音长达60秒后，自动停止语音识别。
+
+
+1、唤醒功能，报错为：[2026-07-07 19:12:39] [INFO] [KWS] 检测出错: 'FsmnKWS' object has no attribute 'writer'
+请修复。
+2、在路径 xiaohua/voicebot/model/kws/  并没有看到kws模型文件。请自动下载。
+3、meloTTS代码，已从github下载好，存放在：F:\myproject\melotts\MeloTTS 。请继续安装metoTTS模型，模型可以存放到 xiaohua/voicebot/model/melotts/ 下。
+请继续安装meloTTS模型，调试语音合成功能。
+
+
+1、优化绿色按钮的语音识别效果：点击紫色按钮语音识别的效果很好，但是点击绿色按钮语音识别 效果明显很差，从打印信息的打印速度上看紫色按钮的打印速度明显比点击绿色按钮后打印的快很多。是否是采集的频率的原因？或者是其它原因，请分析根本原因，并彻底优化绿色按钮的语音识别效果。
+2、如果将程序代码在一个只有python环境的新的电脑上运行，python的版本是3.11.4 64-bit的版本。 需要做哪些事情来部署环境，将程序的绿色和紫色按钮的功能调通？请生成一键式部署环境的脚本。
+
+
+meloTTS模型使用成功的话，除了下载和安装部署模型之外，还有哪些事情需要做？请详细列出来？
+下载和安装部署自动操作一直在不停循环操作，原因是什么？是否可以让我手工下载和部署模型？如果可以的话，请给出详细的手工下载和部署模型的详细操作步骤和指导。
+
+1、选择阳光男声 ，仍然是女声。 请修复。
+2、将melotts模型单独启动成服务，单独作为一个服务程序启动服务。
+3、语音合成窗口以服务api的方式调用melotts模型的服务合成语音，选择温柔女声和阳光男声会合成对应的声音。
+
+
+melotts模型：
+英文模型：https://hf-mirror.com/myshell-ai/MeloTTS-English
+中文模型：https://hf-mirror.com/myshell-ai/MeloTTS-Chinese
+
+    "disable_bert": true,
+
+温柔女声 sdp_ratio=0.2, noise_scale=0.6, noise_scale_w=0.8 柔和、稳定 
+阳光男声 sdp_ratio=0.5, noise_scale=0.8, noise_scale_w=1.0
+
+
+melotts模型合成一句话一般是0.1秒到0.3秒，我试了下确需要50秒，第二次也需要5秒左右？是否还有优化空间？ 有的话，请优化。
+
+
+1、将melotts模型单独启动成服务，单独作为一个服务程序启动服务。
+2、语音合成窗口以服务api的方式调用melotts模型的服务合成语音，返回的是合成的语音文件，存放到本地文件夹 xiaohua\voicebot\audio 中 ，点击喇叭按钮后按顺序播放语音文件。
+
+如果将melotts功能在一个新的电脑上运行，新电脑上只有python 3.11.4的环境，运行起来语音合成功能的话，需要做哪些事情？
+请给出详细清单，并整理成一件事部署的脚本：melotts_deploy.py，一定要详细，尤其是from melo.api import TTS这句代码如何运行起来所需要做的事情。
+
+在语音合成系统 最下方再增加一种方案，采用kokoro模型的语音合成方案。
+1、界面增加：一个下拉框，内置八种音色，默认温柔甜美风格。一个按钮，开始合成（kokoro），用于启动语言合成，功能和melotts的开始合成按钮相同。第二个按钮，用于播放和停止合成后语音。
+2、将kokoro模型单独启动成服务，单独作为一个服务程序启动服务。
+3、语音合成窗口以服务api的方式调用kokoro模型的服务合成语音，返回的是合成的语音文件，存放到本地文件夹 xiaohua\voicebot\audio\kokoro\ 中 ，点击喇叭按钮后按顺序播放语音文件。
+
+
+1、将melotts功能在一个新电脑运行，总是报错nltk_data loading cmudict error，各种方法都试了，就是解决不了。也尝试了手工下载 cmudict，但是项目总是报错permission denied 手工下载的cmudict文件夹。当前项目就没有这个cmudict的问题，当前的项目是如何解决这个问题的？如何将经验复制到新的电脑上呢？
+2、将全局快捷键 ALT+X 和 Win+ALT的注册的方式修改成：ctypes.windll.user32.RegisterHotKey的方式注册全局快捷键，并适配所有涉及快捷键的地方。
